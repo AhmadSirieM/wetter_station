@@ -1,10 +1,11 @@
 #include "wifi_handler.h"
 
 
+
 #define WIFI_SSID      "Magenta-234609_EXT"
 #define WIFI_PASS      "ka8k5mfvb2ls"
 
-static const char *TAG = "wifi_example";
+static const char *TAG = "wifi_handler";
 
 
 // function to check if wifi is connected and got ip
@@ -27,7 +28,7 @@ static void event_handler(void* arg, esp_event_base_t event_base,
     }
 }
 
-
+// function to configure the Wifi 
 void wifi_handler_init_sta(void)
 {
     esp_netif_init();
@@ -63,3 +64,20 @@ void wifi_handler_init_sta(void)
     esp_wifi_start();
 }
 
+
+void wifi_handler_deinit_sta(void)
+{
+    esp_wifi_stop();
+    esp_wifi_deinit();
+}
+
+void wifi_handler_init_NVM(void)
+{
+    // Initialize NVS to save the wifi credentails
+    esp_err_t ret = nvs_flash_init();
+    if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        nvs_flash_erase();
+        nvs_flash_init();
+    }
+    ESP_ERROR_CHECK(ret);
+}

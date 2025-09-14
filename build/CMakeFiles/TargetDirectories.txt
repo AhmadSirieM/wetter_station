@@ -214,12 +214,12 @@ D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_system/port/CMakeFiles/list_insta
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_system/port/CMakeFiles/install.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_system/port/CMakeFiles/install/local.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_system/port/CMakeFiles/install/strip.dir
-D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_system/port/soc/esp32c6/CMakeFiles/edit_cache.dir
-D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_system/port/soc/esp32c6/CMakeFiles/rebuild_cache.dir
-D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_system/port/soc/esp32c6/CMakeFiles/list_install_components.dir
-D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_system/port/soc/esp32c6/CMakeFiles/install.dir
-D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_system/port/soc/esp32c6/CMakeFiles/install/local.dir
-D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_system/port/soc/esp32c6/CMakeFiles/install/strip.dir
+D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_system/port/soc/esp32c3/CMakeFiles/edit_cache.dir
+D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_system/port/soc/esp32c3/CMakeFiles/rebuild_cache.dir
+D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_system/port/soc/esp32c3/CMakeFiles/list_install_components.dir
+D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_system/port/soc/esp32c3/CMakeFiles/install.dir
+D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_system/port/soc/esp32c3/CMakeFiles/install/local.dir
+D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_system/port/soc/esp32c3/CMakeFiles/install/strip.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_common/CMakeFiles/__idf_esp_common.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_common/CMakeFiles/edit_cache.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_common/CMakeFiles/rebuild_cache.dir
@@ -269,12 +269,12 @@ D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_hw_support/CMakeFiles/list_instal
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_hw_support/CMakeFiles/install.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_hw_support/CMakeFiles/install/local.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_hw_support/CMakeFiles/install/strip.dir
-D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_hw_support/port/esp32c6/CMakeFiles/edit_cache.dir
-D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_hw_support/port/esp32c6/CMakeFiles/rebuild_cache.dir
-D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_hw_support/port/esp32c6/CMakeFiles/list_install_components.dir
-D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_hw_support/port/esp32c6/CMakeFiles/install.dir
-D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_hw_support/port/esp32c6/CMakeFiles/install/local.dir
-D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_hw_support/port/esp32c6/CMakeFiles/install/strip.dir
+D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_hw_support/port/esp32c3/CMakeFiles/edit_cache.dir
+D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_hw_support/port/esp32c3/CMakeFiles/rebuild_cache.dir
+D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_hw_support/port/esp32c3/CMakeFiles/list_install_components.dir
+D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_hw_support/port/esp32c3/CMakeFiles/install.dir
+D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_hw_support/port/esp32c3/CMakeFiles/install/local.dir
+D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_hw_support/port/esp32c3/CMakeFiles/install/strip.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_hw_support/lowpower/CMakeFiles/edit_cache.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_hw_support/lowpower/CMakeFiles/rebuild_cache.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_hw_support/lowpower/CMakeFiles/list_install_components.dir
@@ -364,7 +364,6 @@ D:/ESP_idf_project/Temp_sens/build/esp-idf/nvs_flash/CMakeFiles/list_install_com
 D:/ESP_idf_project/Temp_sens/build/esp-idf/nvs_flash/CMakeFiles/install.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/nvs_flash/CMakeFiles/install/local.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/nvs_flash/CMakeFiles/install/strip.dir
-D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_pcnt/CMakeFiles/__idf_esp_driver_pcnt.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_pcnt/CMakeFiles/edit_cache.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_pcnt/CMakeFiles/rebuild_cache.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_pcnt/CMakeFiles/list_install_components.dir
@@ -378,7 +377,6 @@ D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_spi/CMakeFiles/list_instal
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_spi/CMakeFiles/install.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_spi/CMakeFiles/install/local.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_spi/CMakeFiles/install/strip.dir
-D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_mcpwm/CMakeFiles/__idf_esp_driver_mcpwm.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_mcpwm/CMakeFiles/edit_cache.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_mcpwm/CMakeFiles/rebuild_cache.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_mcpwm/CMakeFiles/list_install_components.dir
@@ -418,7 +416,6 @@ D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_sdspi/CMakeFiles/list_inst
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_sdspi/CMakeFiles/install.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_sdspi/CMakeFiles/install/local.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_sdspi/CMakeFiles/install/strip.dir
-D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_sdio/CMakeFiles/__idf_esp_driver_sdio.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_sdio/CMakeFiles/edit_cache.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_sdio/CMakeFiles/rebuild_cache.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_sdio/CMakeFiles/list_install_components.dir
@@ -466,7 +463,6 @@ D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_ledc/CMakeFiles/list_insta
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_ledc/CMakeFiles/install.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_ledc/CMakeFiles/install/local.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_ledc/CMakeFiles/install/strip.dir
-D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_parlio/CMakeFiles/__idf_esp_driver_parlio.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_parlio/CMakeFiles/edit_cache.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_parlio/CMakeFiles/rebuild_cache.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_parlio/CMakeFiles/list_install_components.dir
@@ -745,7 +741,6 @@ D:/ESP_idf_project/Temp_sens/build/esp-idf/idf_test/CMakeFiles/list_install_comp
 D:/ESP_idf_project/Temp_sens/build/esp-idf/idf_test/CMakeFiles/install.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/idf_test/CMakeFiles/install/local.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/idf_test/CMakeFiles/install/strip.dir
-D:/ESP_idf_project/Temp_sens/build/esp-idf/ieee802154/CMakeFiles/__idf_ieee802154.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/ieee802154/CMakeFiles/edit_cache.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/ieee802154/CMakeFiles/rebuild_cache.dir
 D:/ESP_idf_project/Temp_sens/build/esp-idf/ieee802154/CMakeFiles/list_install_components.dir

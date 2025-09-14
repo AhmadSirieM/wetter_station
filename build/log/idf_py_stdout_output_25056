@@ -1,0 +1,118 @@
+[0;32mI (118) esp_image: segment 1: paddr=00036a84 vaddr=3fc944ESP-ROM:esp32c3-api1-20210207
+Build:Feb  7 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0x8 (SPI_FAST_FLASH_BOOT)
+Saved PC:0x400462e0
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fcd5820,len:0x1738
+load:0x403cc710,len:0xb9c
+load:0x403ce710,len:0x2e4c
+entry 0x403cc71a
+[0;32mI (24) boot: ESP-IDF v5.3.1-dirty 2nd stage bootloader[0m
+[0;32mI (24) boot: compile time Sep 14 2025 14:40:41[0m
+[0;32mI (25) boot: chip revision: v0.4[0m
+[0;32mI (28) boot.esp32c3: SPI Speed      : 80MHz[0m
+[0;32mI (33) boot.esp32c3: SPI Mode       : DIO[0m
+[0;32mI (37) boot.esp32c3: SPI Flash Size : 2MB[0m
+[0;32mI (42) boot: Enabling RNG early entropy source...[0m
+[0;32mI (47) boot: Partition Table:[0m
+[0;32mI (51) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (58) boot:  0 nvs              WiFi data        01 02 00009000 00006000[0m
+[0;32mI (66) boot:  1 phy_init         RF data          01 01 0000f000 00001000[0m
+[0;32mI (73) boot:  2 factory          factory app      00 00 00010000 00100000[0m
+[0;32mI (81) boot: End of partition table[0m
+[0;32mI (85) esp_image: segment 0: paddr=00010020 vaddr=3c0c0020 size=26a5ch (158300) map[0m
+[0;32mI (118) esp_image: segment 1: paddr=00036a84 vaddr=3fc94400 size=02e48h ( 11848) load[0m
+[0;32mI (121) esp_image: segment 2: paddr=000398d4 vaddr=40380000 size=06744h ( 26436) load[0m
+[0;32mI (129) esp_image: segment 3: paddr=00040020 vaddr=42000020 size=b6e24h (749092) map[0m
+[0;32mI (249) esp_image: segment 4: paddr=000f6e4c vaddr=40386744 size=0dc0ch ( 56332) load[0m
+[0;32mI (267) boot: Loaded app from partition at offset 0x10000[0m
+[0;32mI (267) boot: Disabling RNG early entropy source...[0m
+[0;32mI (278) cpu_start: Unicore app[0m
+[0;32mI (287) cpu_start: Pro cpu start user code[0m
+[0;32mI (287) cpu_start: cpu freq: 160000000 Hz[0m
+[0;32mI (287) app_init: Application information:[0m
+[0;32mI (290) app_init: Project name:     Temp_sens[0m
+[0;32mI (295) app_init: App version:      c7f74b7-dirty[0m
+[0;32mI (300) app_init: Compile time:     Sep 14 2025 14:40:35[0m
+[0;32mI (306) app_init: ELF file SHA256:  018b0aeea...[0m
+[0;32mI (312) app_init: ESP-IDF:          v5.3.1-dirty[0m
+[0;32mI (317) efuse_init: Min chip rev:     v0.3[0m
+[0;32mI (322) efuse_init: Max chip rev:     v1.99 [0m
+[0;32mI (327) efuse_init: Chip rev:         v0.4[0m
+[0;32mI (331) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (339) heap_init: At 3FC9BA80 len 00024580 (145 KiB): RAM[0m
+[0;32mI (345) heap_init: At 3FCC0000 len 0001C710 (113 KiB): Retention RAM[0m
+[0;32mI (352) heap_init: At 3FCDC710 len 00002950 (10 KiB): Retention RAM[0m
+[0;32mI (359) heap_init: At 50000200 len 00001DE8 (7 KiB): RTCRAM[0m
+[0;32mI (366) spi_flash: detected chip: generic[0m
+[0;32mI (370) spi_flash: flash io: dio[0m
+[0;33mW (374) spi_flash: Detected size(4096k) larger than the size in the binary image header(2048k). Using the size in the binary image header.[0m
+[0;33mW (387) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`[0m
+[0;32mI (398) sleep: Configure to isolate all GPIO pins in sleep state[0m
+[0;32mI (404) sleep: Enable automatic switching of GPIO sleep configuration[0m
+[0;32mI (411) main_task: Started on CPU0[0m
+[0;32mI (415) main_task: Calling app_main()[0m
+[0;32mI (419) main: Starting ESP32 SHT40 MQTT sensor[0m
+[0;32mI (432) gpio: GPIO[10]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 [0m
+[0;32mI (435) pp: pp rom version: 9387209[0m
+[0;32mI (438) net80211: net80211 rom version: 9387209[0m
+[0;32mI (444) wifi:wifi driver task: 3fca4778, prio:23, stack:6656, core=0[0m
+[0;32mI (454) wifi:wifi firmware version: ccaebfa[0m
+[0;32mI (454) wifi:wifi certification version: v7.0[0m
+[0;32mI (457) wifi:config NVS flash: enabled[0m
+[0;32mI (460) wifi:config nano formating: disabled[0m
+[0;32mI (464) wifi:Init data frame dynamic rx buffer num: 32[0m
+[0;32mI (469) wifi:Init static rx mgmt buffer num: 5[0m
+[0;32mI (473) wifi:Init management short buffer num: 32[0m
+[0;32mI (478) wifi:Init dynamic tx buffer num: 32[0m
+[0;32mI (481) wifi:Init static tx FG buffer num: 2[0m
+[0;32mI (485) wifi:Init static rx buffer size: 1600[0m
+[0;32mI (490) wifi:Init static rx buffer num: 10[0m
+[0;32mI (493) wifi:Init dynamic rx buffer num: 32[0m
+[0;32mI (498) wifi_init: rx ba win: 6[0m
+[0;32mI (501) wifi_init: accept mbox: 6[0m
+[0;32mI (505) wifi_init: tcpip mbox: 32[0m
+[0;32mI (509) wifi_init: udp mbox: 6[0m
+[0;32mI (513) wifi_init: tcp mbox: 6[0m
+[0;32mI (516) wifi_init: tcp tx win: 5760[0m
+[0;32mI (521) wifi_init: tcp rx win: 5760[0m
+[0;32mI (525) wifi_init: tcp mss: 1440[0m
+[0;32mI (529) wifi_init: WiFi IRAM OP enabled[0m
+[0;32mI (533) wifi_init: WiFi RX IRAM OP enabled[0m
+[0;32mI (539) phy_init: phy_version 1180,01f2a49,Jun  4 2024,16:34:25[0m
+[0;32mI (576) wifi:mode : sta (58:8c:81:a4:ee:1c)[0m
+[0;32mI (577) wifi:enable tsf[0m
+[0;32mI (580) main: Other event id:7[0m
+[0;31mE (582) esp-tls: [sock=54] connect() error: Host is unreachable[0m
+[0;32mI (584) wifi:new:<11,0>, old:<1,0>, ap:<255,255>, sta:<11,0>, prof:1, snd_ch_cfg:0x0[0m
+[0;32mI (590) wifi:state: init -> auth (0xb0)[0m
+[0;31mE (594) transport_base: Failed to open a new connection: 32772[0m
+[0;31mE (599) mqtt_client: Error transport connect[0m
+[0;32mI (604) main: MQTT_EVENT_ERROR[0m
+[0;32mI (608) main: MQTT_EVENT_DISCONNECTED[0m
+[0;33mW (612) mqtt_client: Publish: Losing qos0 data when client not connected[0m
+[0;32mI (598) wifi:state: auth -> assoc (0x0)[0m
+[0;32mI (624) main_task: Returned from app_main()[0m
+[0;32mI (628) wifi:state: assoc -> run (0x10)[0m
+[0;32mI (722) wifi:connected with Magenta-234609_EXT, aid = 2, channel 11, BW20, bssid = f0:09:0d:e6:f2:6e[0m
+[0;32mI (723) wifi:security: WPA2-PSK, phy: bgn, rssi: -50[0m
+[0;32mI (726) wifi:pm start, type: 1[0m
+
+[0;32mI (728) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us[0m
+[0;32mI (736) wifi:set rx beacon pti, rx_bcn_pti: 0, bcn_timeout: 25000, mt_pti: 0, mt_time: 10000[0m
+[0;32mI (754) wifi:AP's beacon interval = 102400 us, DTIM period = 1[0m
+[0;32mI (756) MQTT_SHT40: SHT40 raw data: 6A F8 01 6B 06 68[0m
+[0;32mI (757) MQTT_SHT40: Temperature: 28.12°C, Humidity: 46.26%[0m
+[0;33mW (762) mqtt_client: Publish: Losing qos0 data when client not connected[0m
+[0;33mW (769) mqtt_client: Publish: Losing qos0 data when client not connected[0m
+[0;32mI (777) main: Published - Temperature: 28.12°C, Humidity: 46.26%[0m
+[0;32mI (1746) esp_netif_handlers: sta ip: 192.168.0.202, mask: 255.255.255.0, gw: 192.168.0.1[0m
+[0;32mI (1747) wifi_handler: Connected! Got IP:192.168.0.202[0m
+[0;32mI (10624) main: Other event id:7[0m
+[0;32mI (10645) wifi:<ba-add>idx:0 (ifx:0, f0:09:0d:e6:f2:6e), tid:0, ssn:4, winSize:64[0m
+[0;32mI (11202) main: MQTT_EVENT_CONNECTED[0m
+[0;32mI (11206) main: Discovery configuration sent[0m
+[0;32mI (30893) MQTT_SHT40: SHT40 raw data: 6B 20 48 6A 37 68[0m
+[0;32mI (30894) MQTT_SHT40: Temperature: 28.23°C, Humidity: 45.86%[0m
+[0;32mI (30899) main: Published - Temperature: 28.23°C, Humidity: 45.86%[0m

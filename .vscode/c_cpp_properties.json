@@ -14,7 +14,9 @@
                 "C:/Espressif/frameworks/esp-idf-v5.3.1/components/freertos/FreeRTOS-Kernel-SMP/include",
                 "C:/Espressif/frameworks/esp-idf-v5.3.1/components/esp_gdbstub/test_gdbstub_host/rv_decode/include",
                 "C:/Espressif/frameworks/esp-idf-v5.3.1/components/freertos/config/include/freertos",
-                "C:/Espressif/frameworks/esp-idf-v5.3.1/components/freertos/config/linux/include"
+                "C:/Espressif/frameworks/esp-idf-v5.3.1/components/freertos/config/linux/include",
+                "C:/Espressif/frameworks/esp-idf-v5.3.1/components/freertos/FreeRTOS-Kernel-SMP/portable/linux/include/freertos",
+                "C:/Espressif/frameworks/esp-idf-v5.3.1/components/driver/i2c/include"
             ],
             "browse": {
                 "path": [

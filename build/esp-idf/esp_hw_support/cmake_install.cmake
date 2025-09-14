@@ -39,7 +39,7 @@ endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_hw_support/port/esp32c6/cmake_install.cmake")
+  include("D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_hw_support/port/esp32c3/cmake_install.cmake")
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)

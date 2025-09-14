@@ -29,19 +29,15 @@ D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_uart/libesp_driver_uart.a
 D:/ESP_idf_project/Temp_sens/build/esp-idf/app_trace/libapp_trace.a
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_event/libesp_event.a
 D:/ESP_idf_project/Temp_sens/build/esp-idf/nvs_flash/libnvs_flash.a
-D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_pcnt/libesp_driver_pcnt.a
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_spi/libesp_driver_spi.a
-D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_mcpwm/libesp_driver_mcpwm.a
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_i2s/libesp_driver_i2s.a
 D:/ESP_idf_project/Temp_sens/build/esp-idf/sdmmc/libsdmmc.a
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_sdspi/libesp_driver_sdspi.a
-D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_sdio/libesp_driver_sdio.a
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_rmt/libesp_driver_rmt.a
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_tsens/libesp_driver_tsens.a
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_sdm/libesp_driver_sdm.a
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_i2c/libesp_driver_i2c.a
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_ledc/libesp_driver_ledc.a
-D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_parlio/libesp_driver_parlio.a
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_driver_usb_serial_jtag/libesp_driver_usb_serial_jtag.a
 D:/ESP_idf_project/Temp_sens/build/esp-idf/driver/libdriver.a
 D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_phy/libesp_phy.a
@@ -74,7 +70,6 @@ D:/ESP_idf_project/Temp_sens/build/esp-idf/esp_local_ctrl/libesp_local_ctrl.a
 D:/ESP_idf_project/Temp_sens/build/esp-idf/espcoredump/libespcoredump.a
 D:/ESP_idf_project/Temp_sens/build/esp-idf/wear_levelling/libwear_levelling.a
 D:/ESP_idf_project/Temp_sens/build/esp-idf/fatfs/libfatfs.a
-D:/ESP_idf_project/Temp_sens/build/esp-idf/ieee802154/libieee802154.a
 D:/ESP_idf_project/Temp_sens/build/esp-idf/json/libjson.a
 D:/ESP_idf_project/Temp_sens/build/esp-idf/mqtt/libmqtt.a
 D:/ESP_idf_project/Temp_sens/build/esp-idf/nvs_sec_provider/libnvs_sec_provider.a
