@@ -61,8 +61,8 @@ bool sht40_read_sht40(sht40_handler_t *sensors)
     i2c_cmd_link_delete(cmd);
     
     if (ret == ESP_OK) {
-        ESP_LOGI(TAG, "SHT40 raw data: %02X %02X %02X %02X %02X %02X", 
-                 data[0], data[1], data[2], data[3], data[4], data[5]);
+        //ESP_LOGI(TAG, "SHT40 raw data: %02X %02X %02X %02X %02X %02X", 
+          //       data[0], data[1], data[2], data[3], data[4], data[5]);
         
         uint16_t temp_raw = (data[0] << 8) | data[1];
         uint16_t humi_raw = (data[3] << 8) | data[4];

@@ -30,6 +30,7 @@ static const char *TAG = "MQTT_Hnadler";
     esp_mqtt_client_start(mqtt_client);
 }
 
+static bool mqtt_connected = false;
 // MQTT event handler
 static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_t event_id, void *event_data)
 {
@@ -39,6 +40,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
     {
     case MQTT_EVENT_CONNECTED:
         ESP_LOGI(TAG, "MQTT_EVENT_CONNECTED");
+        mqtt_connected = true;
         send_discovery_config();
         break;
     case MQTT_EVENT_DISCONNECTED:
@@ -65,7 +67,10 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         break;
     }
 }
-
+bool mqtt_handler_is_connected(void)
+{
+    return mqtt_connected;
+}
 // MQTT Home Assistant Discovery
 /* This function enables Home Assistant to automatically discover and 
 add your ESP32 SHT40 temperature and humidity sensors as entities, 
@@ -169,15 +174,32 @@ static void send_discovery_config(void)
     ESP_LOGI(TAG, "Discovery configuration sent");
 }
 
-void mqtt_handler_publish_sensor_data(sht40_handler_t *sensor_data)
+bool mqtt_handler_publish_sensor_data(sht40_handler_t *sensor_data)
 {
     // Publish temperature
     char temp_str[10];
-    snprintf(temp_str, sizeof(temp_str), "%.2f", sensor_data->temperature);
-    esp_mqtt_client_publish(mqtt_client, TEMP_STATE_TOPIC, temp_str, 0, 0, 0);
-    
-    // Publish humidity
-    char humi_str[10];
-    snprintf(humi_str, sizeof(humi_str), "%.2f", sensor_data->humidity);
-    esp_mqtt_client_publish(mqtt_client, HUMI_STATE_TOPIC, humi_str, 0, 0, 0);
+    int issuccess = -1;
+
+        // In your publish function
+    if (mqtt_connected) 
+    {
+        snprintf(temp_str, sizeof(temp_str), "%.2f", sensor_data->temperature);
+       issuccess = esp_mqtt_client_publish(mqtt_client, TEMP_STATE_TOPIC, temp_str, 0, 0, 0);
+       ESP_LOGI(TAG, "Published temperature status: %i", issuccess); 
+        if (issuccess != 0)
+        {
+            return false;
+        }
+        // Publish humidity
+        char humi_str[10];
+        snprintf(humi_str, sizeof(humi_str), "%.2f", sensor_data->humidity);
+       issuccess = esp_mqtt_client_publish(mqtt_client, HUMI_STATE_TOPIC, humi_str, 0, 0, 0);
+        if (issuccess != 0)
+        {
+            return false;
+        }
+    } else {
+        ESP_LOGW(TAG, "MQTT not connected, skipping publish");
+    }
+    return true;
 }

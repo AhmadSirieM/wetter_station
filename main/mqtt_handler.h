@@ -29,6 +29,6 @@
 
 
 void mqtt_handler_mqtt_app_init(void);
-void mqtt_handler_publish_sensor_data(sht40_handler_t *sensor_data);
-
+bool mqtt_handler_publish_sensor_data(sht40_handler_t *sensor_data);
+bool mqtt_handler_is_connected(void);
 #endif // MQTT_HANDLER_H
