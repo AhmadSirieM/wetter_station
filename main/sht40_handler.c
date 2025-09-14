@@ -1,10 +1,4 @@
 #include "sht40_handler.h"
-//#include <esp_log.h>
-//#include <portmacro.h>
-
-
-
-
 
 
 

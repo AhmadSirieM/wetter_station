@@ -25,6 +25,7 @@
     "sht4x.h": "c",
     "sht40_handler.h": "c",
     "freertos.h": "c",
-    "mqtt_client.h": "c"
+    "mqtt_client.h": "c",
+    "all_depend.h": "c"
   }
 }
