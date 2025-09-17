@@ -23,8 +23,10 @@
 // MQTT Topics
 #define TEMP_STATE_TOPIC        "homeassistant/sensor/esp32_sht40/temperature/state"
 #define HUMI_STATE_TOPIC        "homeassistant/sensor/esp32_sht40/humidity/state"
+#define LUMIN_STATE_TOPIC       "homeassistant/sensor/esp32_sht40/lumin/state"
 #define TEMP_CONFIG_TOPIC       "homeassistant/sensor/esp32_sht40/temperature/config"
 #define HUMI_CONFIG_TOPIC       "homeassistant/sensor/esp32_sht40/humidity/config"
+#define LUMIN_CONFIG_TOPIC      "homeassistant/sensor/esp32_sht40/lumin/config"
 #define AVAILABILITY_TOPIC      "homeassistant/sensor/esp32_sht40/availability"
 
 

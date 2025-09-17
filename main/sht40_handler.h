@@ -9,6 +9,7 @@ typedef struct sht40_handler
     // Sensor data
     float temperature ;
     float humidity;
+    float luminosity;
 } sht40_handler_t;
 
 
@@ -26,10 +27,12 @@ typedef struct sht40_handler
 #define I2C_MASTER_TIMEOUT_MS      1000
 
 // SHT40 address
-#define SHT40_ADDR 0x44
+#define SHT40_ADDR  0x44
+#define BH1750_ADDR 0x23
 
 esp_err_t sht40_i2c_master_init(void);
 bool sht40_read_sht40(sht40_handler_t *sensors);
 void sht40_init_power_pin(void);
+bool sht40_read_BH1750_sensor_Luminosity(sht40_handler_t *sensors);
 
 #endif

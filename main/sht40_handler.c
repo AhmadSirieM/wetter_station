@@ -70,13 +70,83 @@ bool sht40_read_sht40(sht40_handler_t *sensors)
         sensors->temperature = -45.0 + 175.0 * temp_raw / 65535.0;
         sensors->humidity = -6.0 + 125.0 * humi_raw / 65535.0;
         
-        ESP_LOGI(TAG, "Temperature: %.2f°C, Humidity: %.2f%%", sensors->temperature, sensors->humidity);
+       // ESP_LOGI(TAG, "Temperature: %.2f°C, Humidity: %.2f%%", sensors->temperature, sensors->humidity);
         return true;
     } else {
         ESP_LOGE(TAG, "Error reading SHT40: %s", esp_err_to_name(ret));
         return false;
     }
 }
+
+
+bool sht40_read_BH1750_sensor_Luminosity(sht40_handler_t *sensors)
+{
+    esp_err_t ret;
+    uint8_t data[2];
+    i2c_cmd_handle_t cmd;
+    
+    vTaskDelay(1 / portTICK_PERIOD_MS);
+    
+    // Power on
+    cmd = i2c_cmd_link_create();
+    i2c_master_start(cmd);
+    i2c_master_write_byte(cmd, (BH1750_ADDR << 1) | I2C_MASTER_WRITE, true);
+    i2c_master_write_byte(cmd, 0x01, true);
+    i2c_master_stop(cmd);
+    ret = i2c_master_cmd_begin(I2C_MASTER_NUM, cmd, I2C_MASTER_TIMEOUT_MS / portTICK_PERIOD_MS);
+    i2c_cmd_link_delete(cmd);
+    if (ret != ESP_OK) {
+        ESP_LOGE(TAG, "Error writing power on to BH1750: %s", esp_err_to_name(ret));
+        return false;
+    }
+    
+    // Reset
+    cmd = i2c_cmd_link_create();
+    i2c_master_start(cmd);
+    i2c_master_write_byte(cmd, (BH1750_ADDR << 1) | I2C_MASTER_WRITE, true);
+    i2c_master_write_byte(cmd, 0x07, true);
+    i2c_master_stop(cmd);
+    ret = i2c_master_cmd_begin(I2C_MASTER_NUM, cmd, I2C_MASTER_TIMEOUT_MS / portTICK_PERIOD_MS);
+    i2c_cmd_link_delete(cmd);
+    if (ret != ESP_OK) {
+        ESP_LOGE(TAG, "Error writing reset to BH1750: %s", esp_err_to_name(ret));
+        return false;
+    }
+    
+    // Set high resolution mode
+    cmd = i2c_cmd_link_create();
+    i2c_master_start(cmd);
+    i2c_master_write_byte(cmd, (BH1750_ADDR << 1) | I2C_MASTER_WRITE, true);
+    i2c_master_write_byte(cmd, 0x20, true);
+    i2c_master_stop(cmd);
+    ret = i2c_master_cmd_begin(I2C_MASTER_NUM, cmd, I2C_MASTER_TIMEOUT_MS / portTICK_PERIOD_MS);
+    i2c_cmd_link_delete(cmd);
+    if (ret != ESP_OK) {
+        ESP_LOGE(TAG, "Error writing mode to BH1750: %s", esp_err_to_name(ret));
+        return false;
+    }
+    
+    vTaskDelay(180 / portTICK_PERIOD_MS);
+    
+    // Read measurement data
+    cmd = i2c_cmd_link_create();
+    i2c_master_start(cmd);
+    i2c_master_write_byte(cmd, (BH1750_ADDR << 1) | I2C_MASTER_READ, true);
+    i2c_master_read(cmd, data, 2, I2C_MASTER_LAST_NACK);
+    i2c_master_stop(cmd);
+    ret = i2c_master_cmd_begin(I2C_MASTER_NUM, cmd, I2C_MASTER_TIMEOUT_MS / portTICK_PERIOD_MS);
+    i2c_cmd_link_delete(cmd);
+    
+    if (ret == ESP_OK) {
+        uint16_t lumin = (data[0] << 8) | data[1];
+        sensors->luminosity = (float)lumin / 1.2f;  // Correct calculation
+        return true;
+    } else {
+        ESP_LOGE(TAG, "Error reading BH1750: %s", esp_err_to_name(ret));
+        return false;
+    }
+}
+
 
 void sht40_init_power_pin(void)
 {

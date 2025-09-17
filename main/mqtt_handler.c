@@ -167,6 +167,44 @@ static void send_discovery_config(void)
     esp_mqtt_client_publish(mqtt_client, HUMI_CONFIG_TOPIC, humi_config_string, 0, 0, 1);
     free(humi_config_string);
     cJSON_Delete(humi_config);
+
+
+    // Lumin sensor discovery
+    cJSON *lumin_config = cJSON_CreateObject();
+    cJSON *lumin_name = cJSON_CreateString("ESP32 SHT40 Illuminance");  
+    cJSON *lumin_device_class = cJSON_CreateString("illuminance");       
+    cJSON *lumin_state_topic = cJSON_CreateString(LUMIN_STATE_TOPIC);
+    cJSON *lumin_unit = cJSON_CreateString("lx");
+    cJSON *lumin_unique_id = cJSON_CreateString("esp32_sht40_lumin");
+    cJSON *lumin_availability_topic = cJSON_CreateString(AVAILABILITY_TOPIC);
+
+    
+    cJSON_AddItemToObject(lumin_config, "name", lumin_name);
+    cJSON_AddItemToObject(lumin_config, "device_class", lumin_device_class);
+    cJSON_AddItemToObject(lumin_config, "state_topic", lumin_state_topic);
+    cJSON_AddItemToObject(lumin_config, "unit_of_measurement", lumin_unit);
+    cJSON_AddItemToObject(lumin_config, "unique_id", lumin_unique_id);
+    cJSON_AddItemToObject(lumin_config, "availability_topic", lumin_availability_topic);
+    
+    // Reuse device info
+    cJSON *lumin_device = cJSON_CreateObject();
+    cJSON *lumin_identifiers = cJSON_CreateArray();
+    cJSON *lumin_identifier = cJSON_CreateString(DEVICE_ID);
+    cJSON_AddItemToArray(lumin_identifiers, lumin_identifier);
+    cJSON *lumin_device_name = cJSON_CreateString("ESP32 SHT40 Sensor");
+    cJSON *lumin_model = cJSON_CreateString(MODEL);
+    cJSON *lumin_manufacturer = cJSON_CreateString(MANUFACTURER);
+    
+    cJSON_AddItemToObject(lumin_device, "identifiers", lumin_identifiers);
+    cJSON_AddItemToObject(lumin_device, "name", lumin_device_name);
+    cJSON_AddItemToObject(lumin_device, "model", lumin_model);
+    cJSON_AddItemToObject(lumin_device, "manufacturer", lumin_manufacturer);
+    cJSON_AddItemToObject(lumin_config, "device", lumin_device);
+    
+    char *lumin_config_string = cJSON_Print(lumin_config);
+    esp_mqtt_client_publish(mqtt_client, LUMIN_CONFIG_TOPIC, lumin_config_string, 0, 0, 1);
+    free(lumin_config_string);
+    cJSON_Delete(lumin_config);
     
     // Publish availability
     esp_mqtt_client_publish(mqtt_client, AVAILABILITY_TOPIC, "online", 0, 0, 1);
@@ -180,25 +218,35 @@ bool mqtt_handler_publish_sensor_data(sht40_handler_t *sensor_data)
     char temp_str[10];
     int issuccess = -1;
 
-        // In your publish function
+    // In your publish function
     if (mqtt_connected) 
     {
-        snprintf(temp_str, sizeof(temp_str), "%.2f", sensor_data->temperature);
+       snprintf(temp_str, sizeof(temp_str), "%.2f", sensor_data->temperature);
        issuccess = esp_mqtt_client_publish(mqtt_client, TEMP_STATE_TOPIC, temp_str, 0, 0, 0);
        ESP_LOGI(TAG, "Published temperature status: %i", issuccess); 
-        if (issuccess != 0)
+       if (issuccess != 0)
         {
             return false;
         }
         // Publish humidity
         char humi_str[10];
         snprintf(humi_str, sizeof(humi_str), "%.2f", sensor_data->humidity);
-       issuccess = esp_mqtt_client_publish(mqtt_client, HUMI_STATE_TOPIC, humi_str, 0, 0, 0);
+        issuccess = esp_mqtt_client_publish(mqtt_client, HUMI_STATE_TOPIC, humi_str, 0, 0, 0);
         if (issuccess != 0)
         {
             return false;
         }
-    } else {
+                // Publish humidity
+        char lumin_str[15];
+        snprintf(lumin_str, sizeof(lumin_str), "%.3f", sensor_data->luminosity);
+        issuccess = esp_mqtt_client_publish(mqtt_client, LUMIN_STATE_TOPIC, lumin_str, 0, 0, 0);
+        if (issuccess != 0)
+        {
+            return false;
+        }
+    } 
+    else 
+    {
         ESP_LOGW(TAG, "MQTT not connected, skipping publish");
     }
     return true;
