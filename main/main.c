@@ -6,6 +6,8 @@
 #include "sht40_handler.h"
 #include "mqtt_handler.h"
 #include "sleep_handler.h"
+#include "PMP280_handler.h"
+
 
 #include "esp_timer.h"
 #include <freertos/queue.h>
@@ -47,7 +49,6 @@ static void main_read_sensor_ongoning();
 static void main_calc_average_send_queue();
 static void main_calc_average_lumin_sesnor();
 static void main_read_lumin_sensor();
-
 
 
 
@@ -148,6 +149,25 @@ void sleep_task(void *pvParameters)
 }
 
 
+float PMP_temperature, PMP_pressure;
+void PMP280_test(void *pvParameters) 
+{
+
+    while (1) 
+    {
+        if (bmp280_read_data(&PMP_temperature, &PMP_pressure) == ESP_OK) {
+            ESP_LOGI(TAG, "Temperature: %.2f °C, Pressure: %.2f hPa", 
+                     PMP_temperature, PMP_pressure);
+        } else {
+            ESP_LOGE(TAG, "Failed to read sensor data");
+        }
+        
+
+        vTaskDelay(1000 / portTICK_PERIOD_MS);
+    }
+}
+
+
 void app_main(void)
 {
     //esp_sleep_wakeup_cause_t wakeup_reason = esp_sleep_get_wakeup_cause();
@@ -164,6 +184,10 @@ void app_main(void)
 
     // Initialize I2C
     ESP_ERROR_CHECK(sht40_i2c_master_init());
+
+    ESP_ERROR_CHECK(bmp280_init());
+
+
     
     // int64_t start_time_wifi = esp_timer_get_time();
 
@@ -175,7 +199,7 @@ void app_main(void)
     // ESP_LOGI(TAG, "wifi TIME to init: %lld microseconds", elapsed_time_wifi);
 
     // Initialize MQTT
-    mqtt_handler_mqtt_app_init();  
+  //  mqtt_handler_mqtt_app_init();  
 
     vTaskDelay(9000 / portTICK_PERIOD_MS); // wait for mqtt to connect
 
@@ -212,12 +236,13 @@ void app_main(void)
    // xTaskCreate(lumin_task, "lumin_task", 4096, NULL, 3, NULL);
 
     // Start sensor reading task
-    xTaskCreate(sleep_task, "sleep_task", 4096, NULL, 4, NULL);
+   // xTaskCreate(sleep_task, "sleep_task", 4096, NULL, 4, NULL);
 
     // Create the MQTT publishing task
-    xTaskCreate(mqtt_publish_task, "mqtt_publisher", 4096, NULL, 5, NULL);
+   // xTaskCreate(mqtt_publish_task, "mqtt_publisher", 4096, NULL, 5, NULL);
 
-
+    // creat a PMP test task
+    xTaskCreate(PMP280_test, "PMP_280_task", 4096, NULL, 3, NULL);
     
 }
 
@@ -297,7 +322,7 @@ static void main_calc_average_lumin_sesnor()
         avg_lumin = 0.0;
     }   
     
-   // ESP_LOGI(TAG, "Average - lumin: %.3f", avg_lumin);
+    ESP_LOGI(TAG, "Average - lumin: %.3f", avg_lumin);
     // copy back to struct and publish
     sensor_data.luminosity = avg_lumin;
 }
@@ -326,7 +351,7 @@ static void main_calc_average_send_queue()
         avg_humi = 0.0;
     }   
     
-   // ESP_LOGI(TAG, "Average - Temperature: %.2f°C, Humidity: %.2f%%", avg_temp, avg_humi);
+    ESP_LOGI(TAG, "Average - Temperature: %.2f°C, Humidity: %.2f%%", avg_temp, avg_humi);
     // copy back to struct and publish
     sensor_data.temperature = avg_temp;
     sensor_data.humidity = avg_humi;
