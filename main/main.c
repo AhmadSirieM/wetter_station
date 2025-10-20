@@ -115,6 +115,7 @@ void mqtt_publish_task(void *pvParameters)
                                
                 if (xQueueSend(sleep_queue, &ready_to_sleep, pdMS_TO_TICKS(100)) == pdPASS) 
                 {
+                    mqtt_handler_disconnect();
                     //ESP_LOGI(TAG, "Data queued for sleep");
                     vTaskSuspend(NULL);  // Suspend self after sending to sleep queue
                 } 

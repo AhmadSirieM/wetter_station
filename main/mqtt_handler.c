@@ -21,7 +21,7 @@ static const char *TAG = "MQTT_Hnadler";
         .session.last_will.topic = AVAILABILITY_TOPIC,
         .session.last_will.msg = "offline",
         .session.last_will.msg_len = 7,
-        .session.last_will.qos = 0,
+        .session.last_will.qos = 1,
         .session.last_will.retain = true,
     };
 
@@ -42,6 +42,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         ESP_LOGI(TAG, "MQTT_EVENT_CONNECTED");
         mqtt_connected = true;
         send_discovery_config();
+        esp_mqtt_client_publish(mqtt_client, AVAILABILITY_TOPIC, "online", 0, 1, 1);
         break;
     case MQTT_EVENT_DISCONNECTED:
         ESP_LOGI(TAG, "MQTT_EVENT_DISCONNECTED");
@@ -104,6 +105,10 @@ static void send_discovery_config(void)
     cJSON *temp_unit               = cJSON_CreateString("°C");
     cJSON *temp_unique_id          = cJSON_CreateString("esp32_sht40_temp");
     cJSON *temp_availability_topic = cJSON_CreateString(AVAILABILITY_TOPIC);
+
+    // Add payload_available and payload_not_available for better control
+    cJSON *temp_payload_available = cJSON_CreateString("online");
+    cJSON *temp_payload_not_available = cJSON_CreateString("offline");
     
     cJSON_AddItemToObject(temp_config, "name", temp_name);
     cJSON_AddItemToObject(temp_config, "device_class", temp_device_class);
@@ -111,6 +116,8 @@ static void send_discovery_config(void)
     cJSON_AddItemToObject(temp_config, "unit_of_measurement", temp_unit);
     cJSON_AddItemToObject(temp_config, "unique_id", temp_unique_id);
     cJSON_AddItemToObject(temp_config, "availability_topic", temp_availability_topic);
+    cJSON_AddItemToObject(temp_config, "payload_available", temp_payload_available);
+    cJSON_AddItemToObject(temp_config, "payload_not_available", temp_payload_not_available);
     
     // Device info
     cJSON *temp_device = cJSON_CreateObject();
@@ -140,6 +147,10 @@ static void send_discovery_config(void)
     cJSON *humi_unit = cJSON_CreateString("%");
     cJSON *humi_unique_id = cJSON_CreateString("esp32_sht40_humi");
     cJSON *humi_availability_topic = cJSON_CreateString(AVAILABILITY_TOPIC);
+
+    // Add availability payloads for humidity
+    cJSON *humi_payload_available = cJSON_CreateString("online");
+    cJSON *humi_payload_not_available = cJSON_CreateString("offline");
     
     cJSON_AddItemToObject(humi_config, "name", humi_name);
     cJSON_AddItemToObject(humi_config, "device_class", humi_device_class);
@@ -147,6 +158,8 @@ static void send_discovery_config(void)
     cJSON_AddItemToObject(humi_config, "unit_of_measurement", humi_unit);
     cJSON_AddItemToObject(humi_config, "unique_id", humi_unique_id);
     cJSON_AddItemToObject(humi_config, "availability_topic", humi_availability_topic);
+    cJSON_AddItemToObject(humi_config, "payload_available", humi_payload_available);
+    cJSON_AddItemToObject(humi_config, "payload_not_available", humi_payload_not_available);
     
     // Reuse device info
     cJSON *humi_device = cJSON_CreateObject();
@@ -178,6 +191,10 @@ static void send_discovery_config(void)
     cJSON *lumin_unique_id = cJSON_CreateString("esp32_sht40_lumin");
     cJSON *lumin_availability_topic = cJSON_CreateString(AVAILABILITY_TOPIC);
 
+    // Add availability payloads for luminosity
+    cJSON *lumin_payload_available = cJSON_CreateString("online");
+    cJSON *lumin_payload_not_available = cJSON_CreateString("offline");
+
     
     cJSON_AddItemToObject(lumin_config, "name", lumin_name);
     cJSON_AddItemToObject(lumin_config, "device_class", lumin_device_class);
@@ -185,6 +202,8 @@ static void send_discovery_config(void)
     cJSON_AddItemToObject(lumin_config, "unit_of_measurement", lumin_unit);
     cJSON_AddItemToObject(lumin_config, "unique_id", lumin_unique_id);
     cJSON_AddItemToObject(lumin_config, "availability_topic", lumin_availability_topic);
+    cJSON_AddItemToObject(lumin_config, "payload_available", lumin_payload_available);
+    cJSON_AddItemToObject(lumin_config, "payload_not_available", lumin_payload_not_available);
     
     // Reuse device info
     cJSON *lumin_device = cJSON_CreateObject();
@@ -250,4 +269,23 @@ bool mqtt_handler_publish_sensor_data(sht40_handler_t *sensor_data)
         ESP_LOGW(TAG, "MQTT not connected, skipping publish");
     }
     return true;
+}
+
+
+// Also add a clean disconnect function to your header and call it before deep sleep or restart
+void mqtt_handler_disconnect(void)
+{
+    if (mqtt_connected) {
+        // Publish offline status before disconnecting
+        esp_mqtt_client_publish(mqtt_client, AVAILABILITY_TOPIC, "offline", 0, 1, 1);
+        
+        // Give some time for the message to be sent
+        vTaskDelay(pdMS_TO_TICKS(100));
+        
+        esp_mqtt_client_stop(mqtt_client);
+        esp_mqtt_client_destroy(mqtt_client);
+        mqtt_connected = false;
+        
+        ESP_LOGI(TAG, "MQTT client disconnected cleanly");
+    }
 }
