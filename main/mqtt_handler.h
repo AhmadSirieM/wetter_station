@@ -28,6 +28,12 @@
 #define HUMI_CONFIG_TOPIC       "homeassistant/sensor/esp32_sht40/humidity/config"
 #define LUMIN_CONFIG_TOPIC      "homeassistant/sensor/esp32_sht40/lumin/config"
 #define AVAILABILITY_TOPIC      "homeassistant/sensor/esp32_sht40/availability"
+#define PRESSURE_CONFIG_TOPIC "homeassistant/sensor/esp32_sht40/pressure/config"
+#define PRESSURE_STATE_TOPIC "homeassistant/sensor/esp32_sht40/pressure/state"
+#define BAT_VOLTAGE_CONFIG_TOPIC "homeassistant/sensor/esp32_sht40/bat_voltage/config"
+#define BAT_VOLTAGE_STATE_TOPIC "homeassistant/sensor/esp32_sht40/bat_voltage/state"
+#define BAT_PERCENTAGE_CONFIG_TOPIC "homeassistant/sensor/esp32_sht40/bat_percentage/config"
+#define BAT_PERCENTAGE_STATE_TOPIC "homeassistant/sensor/esp32_sht40/bat_percentage/state"
 
 
 void mqtt_handler_mqtt_app_init(void);

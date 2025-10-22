@@ -7,7 +7,7 @@
 #include "mqtt_handler.h"
 #include "sleep_handler.h"
 #include "PMP280_handler.h"
-
+#include "max17043_handler.h"
 
 #include "esp_timer.h"
 #include <freertos/queue.h>
@@ -21,13 +21,15 @@ static const char *TAG = "main";
 
 // Sensor data
 sht40_handler_t sensor_data;
-float tempReading[NUMBER_OF_READING]   = {0.0, 0.0, 0.0, 0.0, 0.0};
-float humReading[NUMBER_OF_READING]    = {0.0, 0.0, 0.0, 0.0, 0.0};
-float luminReading[NUMBER_OF_READING]  = {0.0, 0.0, 0.0, 0.0,0.0};
-int   luminIndex = 0;
-int   readIndex = 0;
+float tempReading[NUMBER_OF_READING]      = {0.0, 0.0, 0.0, 0.0, 0.0};
+float humReading[NUMBER_OF_READING]       = {0.0, 0.0, 0.0, 0.0, 0.0};
+float luminReading[NUMBER_OF_READING]     = {0.0, 0.0, 0.0, 0.0, 0.0};
+float pressureReading[NUMBER_OF_READING]  = {0.0, 0.0, 0.0, 0.0, 0.0};
+int   pressureIndex = 0;
+int   luminIndex    = 0;
+int   readIndex     = 0;
 bool  reading_on_going = true;
-
+float PMP_temperature, PMP_pressure;
 
 // Queue handle
 QueueHandle_t sensor_data_queue;
@@ -46,9 +48,11 @@ bool queue_is_sent  = false;
 
 // local function prototypes
 static void main_read_sensor_ongoning();
+static void main_read_lumin_sensor();
+static void main_read_pressure_Sensor();
 static void main_calc_average_send_queue();
 static void main_calc_average_lumin_sesnor();
-static void main_read_lumin_sensor();
+static void main_calc_average_pressure_Sensor();
 
 
 
@@ -63,13 +67,16 @@ void sensor_task(void *pvParameters)
         {
             main_read_sensor_ongoning();
             main_read_lumin_sensor();
+            main_read_pressure_Sensor();
 
         }
         else if (!queue_is_sent && !reading_on_going)  // if the max number of reading is reached and the queue is not sent yet
         {
             main_calc_average_lumin_sesnor();
+            main_calc_average_pressure_Sensor();
             main_calc_average_send_queue();    
             
+
         }
         vTaskDelay(400 / portTICK_PERIOD_MS);
     }
@@ -142,6 +149,7 @@ void sleep_task(void *pvParameters)
         // Wait indefinitely for data to arrive in the queue
         if (xQueueReceive(sleep_queue, &ready_to_sleep, portMAX_DELAY) == pdPASS) 
         {
+           // gpio_set_level(SENSOR_POWER_PIN, 0);
             //ESP_LOGI(TAG, "going to sleep");
             sleep_go_to_deep_sleep(1000000 * 60 * 5); 
         }
@@ -149,23 +157,23 @@ void sleep_task(void *pvParameters)
 }
 
 
-float PMP_temperature, PMP_pressure;
-void PMP280_test(void *pvParameters) 
-{
 
-    while (1) 
-    {
-        if (bmp280_read_data(&PMP_temperature, &PMP_pressure) == ESP_OK) {
-            ESP_LOGI(TAG, "Temperature: %.2f °C, Pressure: %.2f hPa", 
-                     PMP_temperature, PMP_pressure);
-        } else {
-            ESP_LOGE(TAG, "Failed to read sensor data");
-        }
+// void PMP280_test(void *pvParameters) 
+// {
+
+//     while (1) 
+//     {
+//         if (bmp280_read_data(&PMP_temperature, &PMP_pressure) == ESP_OK) {
+//             ESP_LOGI(TAG, "Temperature: %.2f °C, Pressure: %.2f hPa", 
+//                      PMP_temperature, PMP_pressure);
+//         } else {
+//             ESP_LOGE(TAG, "Failed to read sensor data");
+//         }
         
 
-        vTaskDelay(1000 / portTICK_PERIOD_MS);
-    }
-}
+//         vTaskDelay(1000 / portTICK_PERIOD_MS);
+//     }
+// }
 
 
 void app_main(void)
@@ -175,16 +183,15 @@ void app_main(void)
 
    // ESP_LOGI(TAG, "Starting ESP32 SHT40 MQTT sensor");
 
-
+  
     // Initialize NVS
     wifi_handler_init_NVM();
 
-    // initialize power pin
-    sht40_init_power_pin();
-
+  
     // Initialize I2C
     ESP_ERROR_CHECK(sht40_i2c_master_init());
 
+    // init PMP280 pressure Sensor 
     ESP_ERROR_CHECK(bmp280_init());
 
 
@@ -199,7 +206,7 @@ void app_main(void)
     // ESP_LOGI(TAG, "wifi TIME to init: %lld microseconds", elapsed_time_wifi);
 
     // Initialize MQTT
-  //  mqtt_handler_mqtt_app_init();  
+    mqtt_handler_mqtt_app_init();  
 
     vTaskDelay(9000 / portTICK_PERIOD_MS); // wait for mqtt to connect
 
@@ -229,6 +236,16 @@ void app_main(void)
         return;
     }
 
+    /*********************************** */
+    /*         Battery Information       */
+    max17043_init();
+
+    sensor_data.bat_voltage    = max17043_get_voltage();
+    sensor_data.bat_precentage = max17043_get_soc();
+
+    ESP_LOGI(TAG, "Battery: %.3f V, %.2f %%", sensor_data.bat_voltage, sensor_data.bat_precentage);
+    /*********************************** */
+
     // Start sensor reading task
     xTaskCreate(sensor_task, "sensor_task", 4096, NULL, 3, NULL);
 
@@ -236,14 +253,15 @@ void app_main(void)
    // xTaskCreate(lumin_task, "lumin_task", 4096, NULL, 3, NULL);
 
     // Start sensor reading task
-   // xTaskCreate(sleep_task, "sleep_task", 4096, NULL, 4, NULL);
+    xTaskCreate(sleep_task, "sleep_task", 4096, NULL, 4, NULL);
 
     // Create the MQTT publishing task
-   // xTaskCreate(mqtt_publish_task, "mqtt_publisher", 4096, NULL, 5, NULL);
+    xTaskCreate(mqtt_publish_task, "mqtt_publisher", 4096, NULL, 5, NULL);
 
     // creat a PMP test task
-    xTaskCreate(PMP280_test, "PMP_280_task", 4096, NULL, 3, NULL);
+   // xTaskCreate(PMP280_test, "PMP_280_task", 4096, NULL, 3, NULL);
     
+ 
 }
 
 
@@ -253,10 +271,7 @@ void app_main(void)
 static void main_read_sensor_ongoning()
 {
     
-    // // Power on sensor
-    gpio_set_level(SENSOR_POWER_PIN, 1);
-    vTaskDelay(100 / portTICK_PERIOD_MS);
-        
+
     // Read sensor
     if (sht40_read_sht40(&sensor_data) ) 
     {
@@ -277,16 +292,11 @@ static void main_read_sensor_ongoning()
         ESP_LOGE(TAG, "Failed to read SHT40 sensor");
     }
         
-    // Power off sensor
-    gpio_set_level(SENSOR_POWER_PIN, 0);
 }
-
 
 static void main_read_lumin_sensor()
 {
-    // Power on sensor
-        gpio_set_level(SENSOR_POWER_PIN, 1);
-        vTaskDelay(100 / portTICK_PERIOD_MS);
+
 
         if (sht40_read_BH1750_sensor_Luminosity(&sensor_data))
         {
@@ -300,9 +310,29 @@ static void main_read_lumin_sensor()
             readIndex = 0; 
         }
 
-        // Power off sensor
-        gpio_set_level(SENSOR_POWER_PIN, 0);
 }
+
+static void main_read_pressure_Sensor()
+{
+  
+    if (bmp280_read_data(&PMP_temperature, &PMP_pressure) == ESP_OK) 
+    {
+        pressureReading[pressureIndex] = PMP_pressure;
+        pressureIndex++;
+        ESP_LOGI(TAG, "pressure : %.3f", PMP_pressure);
+    } 
+    else 
+    {
+       // ESP_LOGE(TAG, "Failed to read sensor data");
+    }
+    
+    if (pressureIndex >= NUMBER_OF_READING) 
+    {
+        pressureIndex = 0; 
+    }
+
+}
+
 
 static void main_calc_average_lumin_sesnor()
 {
@@ -326,6 +356,7 @@ static void main_calc_average_lumin_sesnor()
     // copy back to struct and publish
     sensor_data.luminosity = avg_lumin;
 }
+
 
 
 static void main_calc_average_send_queue()
@@ -368,4 +399,27 @@ static void main_calc_average_send_queue()
     {
        // ESP_LOGW(TAG, "Queue full, could not add data");
     }
+}
+
+static void main_calc_average_pressure_Sensor()
+{
+    double  avg_pressure = 0.0;
+    // calc the avaerage    // calc the avaerage
+    for (int i = 0; i < NUMBER_OF_READING; i++) 
+    {
+        avg_pressure  += pressureReading[i];
+       // ESP_LOGI(TAG, "Reading %d - pressure: %.3f", i+1, pressureReading[i]);
+    }
+    if (avg_pressure != 0.0)
+    {
+        avg_pressure /= NUMBER_OF_READING;
+    }
+    else
+    {
+        avg_pressure = 0.0;
+    }   
+    
+    ESP_LOGI(TAG, "Average - pressure: %.3f", avg_pressure);
+    // copy back to struct and publish
+    sensor_data.pressure = avg_pressure;
 }

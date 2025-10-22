@@ -18,11 +18,7 @@ static const char *TAG = "MQTT_Hnadler";
         .broker.address.uri = MQTT_BROKER_URI,
         .credentials.username = MQTT_USERNAME,
         .credentials.authentication.password = MQTT_PASSWORD,
-        .session.last_will.topic = AVAILABILITY_TOPIC,
-        .session.last_will.msg = "offline",
-        .session.last_will.msg_len = 7,
-        .session.last_will.qos = 1,
-        .session.last_will.retain = true,
+
     };
 
     mqtt_client = esp_mqtt_client_init(&mqtt_cfg);
@@ -104,21 +100,14 @@ static void send_discovery_config(void)
     cJSON *temp_state_topic        = cJSON_CreateString(TEMP_STATE_TOPIC);
     cJSON *temp_unit               = cJSON_CreateString("°C");
     cJSON *temp_unique_id          = cJSON_CreateString("esp32_sht40_temp");
-    cJSON *temp_availability_topic = cJSON_CreateString(AVAILABILITY_TOPIC);
 
-    // Add payload_available and payload_not_available for better control
-    cJSON *temp_payload_available = cJSON_CreateString("online");
-    cJSON *temp_payload_not_available = cJSON_CreateString("offline");
-    
+
     cJSON_AddItemToObject(temp_config, "name", temp_name);
     cJSON_AddItemToObject(temp_config, "device_class", temp_device_class);
     cJSON_AddItemToObject(temp_config, "state_topic", temp_state_topic);
     cJSON_AddItemToObject(temp_config, "unit_of_measurement", temp_unit);
     cJSON_AddItemToObject(temp_config, "unique_id", temp_unique_id);
-    cJSON_AddItemToObject(temp_config, "availability_topic", temp_availability_topic);
-    cJSON_AddItemToObject(temp_config, "payload_available", temp_payload_available);
-    cJSON_AddItemToObject(temp_config, "payload_not_available", temp_payload_not_available);
-    
+
     // Device info
     cJSON *temp_device = cJSON_CreateObject();
     cJSON *identifiers = cJSON_CreateArray();
@@ -146,21 +135,15 @@ static void send_discovery_config(void)
     cJSON *humi_state_topic = cJSON_CreateString(HUMI_STATE_TOPIC);
     cJSON *humi_unit = cJSON_CreateString("%");
     cJSON *humi_unique_id = cJSON_CreateString("esp32_sht40_humi");
-    cJSON *humi_availability_topic = cJSON_CreateString(AVAILABILITY_TOPIC);
 
-    // Add availability payloads for humidity
-    cJSON *humi_payload_available = cJSON_CreateString("online");
-    cJSON *humi_payload_not_available = cJSON_CreateString("offline");
-    
+
     cJSON_AddItemToObject(humi_config, "name", humi_name);
     cJSON_AddItemToObject(humi_config, "device_class", humi_device_class);
     cJSON_AddItemToObject(humi_config, "state_topic", humi_state_topic);
     cJSON_AddItemToObject(humi_config, "unit_of_measurement", humi_unit);
     cJSON_AddItemToObject(humi_config, "unique_id", humi_unique_id);
-    cJSON_AddItemToObject(humi_config, "availability_topic", humi_availability_topic);
-    cJSON_AddItemToObject(humi_config, "payload_available", humi_payload_available);
-    cJSON_AddItemToObject(humi_config, "payload_not_available", humi_payload_not_available);
-    
+
+
     // Reuse device info
     cJSON *humi_device = cJSON_CreateObject();
     cJSON *humi_identifiers = cJSON_CreateArray();
@@ -189,11 +172,6 @@ static void send_discovery_config(void)
     cJSON *lumin_state_topic = cJSON_CreateString(LUMIN_STATE_TOPIC);
     cJSON *lumin_unit = cJSON_CreateString("lx");
     cJSON *lumin_unique_id = cJSON_CreateString("esp32_sht40_lumin");
-    cJSON *lumin_availability_topic = cJSON_CreateString(AVAILABILITY_TOPIC);
-
-    // Add availability payloads for luminosity
-    cJSON *lumin_payload_available = cJSON_CreateString("online");
-    cJSON *lumin_payload_not_available = cJSON_CreateString("offline");
 
     
     cJSON_AddItemToObject(lumin_config, "name", lumin_name);
@@ -201,10 +179,8 @@ static void send_discovery_config(void)
     cJSON_AddItemToObject(lumin_config, "state_topic", lumin_state_topic);
     cJSON_AddItemToObject(lumin_config, "unit_of_measurement", lumin_unit);
     cJSON_AddItemToObject(lumin_config, "unique_id", lumin_unique_id);
-    cJSON_AddItemToObject(lumin_config, "availability_topic", lumin_availability_topic);
-    cJSON_AddItemToObject(lumin_config, "payload_available", lumin_payload_available);
-    cJSON_AddItemToObject(lumin_config, "payload_not_available", lumin_payload_not_available);
-    
+
+
     // Reuse device info
     cJSON *lumin_device = cJSON_CreateObject();
     cJSON *lumin_identifiers = cJSON_CreateArray();
@@ -224,41 +200,178 @@ static void send_discovery_config(void)
     esp_mqtt_client_publish(mqtt_client, LUMIN_CONFIG_TOPIC, lumin_config_string, 0, 0, 1);
     free(lumin_config_string);
     cJSON_Delete(lumin_config);
+
+
+    // Pressure sensor discovery
+    cJSON *press_config = cJSON_CreateObject();
+    cJSON *press_name = cJSON_CreateString("ESP32 SHT40 Pressure");
+    cJSON *press_device_class = cJSON_CreateString("pressure");
+    cJSON *press_state_topic = cJSON_CreateString(PRESSURE_STATE_TOPIC);
+    cJSON *press_unit = cJSON_CreateString("hPa");
+    cJSON *press_unique_id = cJSON_CreateString("esp32_sht40_pressure");
+
+    cJSON_AddItemToObject(press_config, "name", press_name);
+    cJSON_AddItemToObject(press_config, "device_class", press_device_class);
+    cJSON_AddItemToObject(press_config, "state_topic", press_state_topic);
+    cJSON_AddItemToObject(press_config, "unit_of_measurement", press_unit);
+    cJSON_AddItemToObject(press_config, "unique_id", press_unique_id);
+
+
+    // Reuse device info
+    cJSON *press_device = cJSON_CreateObject();
+    cJSON *press_identifiers = cJSON_CreateArray();
+    cJSON *press_identifier = cJSON_CreateString(DEVICE_ID);
+    cJSON_AddItemToArray(press_identifiers, press_identifier);
+    cJSON *press_device_name = cJSON_CreateString("ESP32 SHT40 Sensor");
+    cJSON *press_model = cJSON_CreateString(MODEL);
+    cJSON *press_manufacturer = cJSON_CreateString(MANUFACTURER);
     
-    // Publish availability
-    esp_mqtt_client_publish(mqtt_client, AVAILABILITY_TOPIC, "online", 0, 0, 1);
+    cJSON_AddItemToObject(press_device, "identifiers", press_identifiers);
+    cJSON_AddItemToObject(press_device, "name", press_device_name);
+    cJSON_AddItemToObject(press_device, "model", press_model);
+    cJSON_AddItemToObject(press_device, "manufacturer", press_manufacturer);
+    cJSON_AddItemToObject(press_config, "device", press_device);
     
+    char *press_config_string = cJSON_Print(press_config);
+    esp_mqtt_client_publish(mqtt_client, PRESSURE_CONFIG_TOPIC, press_config_string, 0, 0, 1);
+    free(press_config_string);
+    cJSON_Delete(press_config);
+
+
+    // Battery Voltage sensor discovery
+    cJSON *bat_volt_config = cJSON_CreateObject();
+    cJSON *bat_volt_name = cJSON_CreateString("ESP32 Battery Voltage");
+    cJSON *bat_volt_device_class = cJSON_CreateString("voltage");
+    cJSON *bat_volt_state_topic = cJSON_CreateString(BAT_VOLTAGE_STATE_TOPIC);
+    cJSON *bat_volt_unit = cJSON_CreateString("V");
+    cJSON *bat_volt_unique_id = cJSON_CreateString("esp32_sht40_bat_voltage");
+
+    
+    cJSON_AddItemToObject(bat_volt_config, "name", bat_volt_name);
+    cJSON_AddItemToObject(bat_volt_config, "device_class", bat_volt_device_class);
+    cJSON_AddItemToObject(bat_volt_config, "state_topic", bat_volt_state_topic);
+    cJSON_AddItemToObject(bat_volt_config, "unit_of_measurement", bat_volt_unit);
+    cJSON_AddItemToObject(bat_volt_config, "unique_id", bat_volt_unique_id);
+
+
+    // Reuse device info
+    cJSON *bat_volt_device = cJSON_CreateObject();
+    cJSON *bat_volt_identifiers = cJSON_CreateArray();
+    cJSON *bat_volt_identifier = cJSON_CreateString(DEVICE_ID);
+    cJSON_AddItemToArray(bat_volt_identifiers, bat_volt_identifier);
+    cJSON *bat_volt_device_name = cJSON_CreateString("ESP32 SHT40 Sensor");
+    cJSON *bat_volt_model = cJSON_CreateString(MODEL);
+    cJSON *bat_volt_manufacturer = cJSON_CreateString(MANUFACTURER);
+    
+    cJSON_AddItemToObject(bat_volt_device, "identifiers", bat_volt_identifiers);
+    cJSON_AddItemToObject(bat_volt_device, "name", bat_volt_device_name);
+    cJSON_AddItemToObject(bat_volt_device, "model", bat_volt_model);
+    cJSON_AddItemToObject(bat_volt_device, "manufacturer", bat_volt_manufacturer);
+    cJSON_AddItemToObject(bat_volt_config, "device", bat_volt_device);
+    
+    char *bat_volt_config_string = cJSON_Print(bat_volt_config);
+    esp_mqtt_client_publish(mqtt_client, BAT_VOLTAGE_CONFIG_TOPIC, bat_volt_config_string, 0, 0, 1);
+    free(bat_volt_config_string);
+    cJSON_Delete(bat_volt_config);
+
+    // Battery Percentage sensor discovery
+    cJSON *bat_pct_config = cJSON_CreateObject();
+    cJSON *bat_pct_name = cJSON_CreateString("ESP32 Battery Level");
+    cJSON *bat_pct_device_class = cJSON_CreateString("battery");
+    cJSON *bat_pct_state_topic = cJSON_CreateString(BAT_PERCENTAGE_STATE_TOPIC);
+    cJSON *bat_pct_unit = cJSON_CreateString("%");
+    cJSON *bat_pct_unique_id = cJSON_CreateString("esp32_sht40_bat_percentage");
+    
+    cJSON_AddItemToObject(bat_pct_config, "name", bat_pct_name);
+    cJSON_AddItemToObject(bat_pct_config, "device_class", bat_pct_device_class);
+    cJSON_AddItemToObject(bat_pct_config, "state_topic", bat_pct_state_topic);
+    cJSON_AddItemToObject(bat_pct_config, "unit_of_measurement", bat_pct_unit);
+    cJSON_AddItemToObject(bat_pct_config, "unique_id", bat_pct_unique_id);
+
+    // Reuse device info
+    cJSON *bat_pct_device = cJSON_CreateObject();
+    cJSON *bat_pct_identifiers = cJSON_CreateArray();
+    cJSON *bat_pct_identifier = cJSON_CreateString(DEVICE_ID);
+    cJSON_AddItemToArray(bat_pct_identifiers, bat_pct_identifier);
+    cJSON *bat_pct_device_name = cJSON_CreateString("ESP32 SHT40 Sensor");
+    cJSON *bat_pct_model = cJSON_CreateString(MODEL);
+    cJSON *bat_pct_manufacturer = cJSON_CreateString(MANUFACTURER);
+    
+    cJSON_AddItemToObject(bat_pct_device, "identifiers", bat_pct_identifiers);
+    cJSON_AddItemToObject(bat_pct_device, "name", bat_pct_device_name);
+    cJSON_AddItemToObject(bat_pct_device, "model", bat_pct_model);
+    cJSON_AddItemToObject(bat_pct_device, "manufacturer", bat_pct_manufacturer);
+    cJSON_AddItemToObject(bat_pct_config, "device", bat_pct_device);
+    
+    char *bat_pct_config_string = cJSON_Print(bat_pct_config);
+    esp_mqtt_client_publish(mqtt_client, BAT_PERCENTAGE_CONFIG_TOPIC, bat_pct_config_string, 0, 0, 1);
+    free(bat_pct_config_string);
+    cJSON_Delete(bat_pct_config);
+
     ESP_LOGI(TAG, "Discovery configuration sent");
 }
 
 bool mqtt_handler_publish_sensor_data(sht40_handler_t *sensor_data)
 {
-    // Publish temperature
     char temp_str[10];
     int issuccess = -1;
 
-    // In your publish function
     if (mqtt_connected) 
     {
-       snprintf(temp_str, sizeof(temp_str), "%.2f", sensor_data->temperature);
-       issuccess = esp_mqtt_client_publish(mqtt_client, TEMP_STATE_TOPIC, temp_str, 0, 0, 0);
-       ESP_LOGI(TAG, "Published temperature status: %i", issuccess); 
-       if (issuccess != 0)
-        {
-            return false;
-        }
-        // Publish humidity
-        char humi_str[10];
-        snprintf(humi_str, sizeof(humi_str), "%.2f", sensor_data->humidity);
-        issuccess = esp_mqtt_client_publish(mqtt_client, HUMI_STATE_TOPIC, humi_str, 0, 0, 0);
+        // Publish temperature
+        snprintf(temp_str, sizeof(temp_str), "%.2f", sensor_data->temperature);
+        issuccess = esp_mqtt_client_publish(mqtt_client, TEMP_STATE_TOPIC, temp_str, 0, 0, 0);
+        ESP_LOGI(TAG, "Published temperature status: %i", issuccess); 
         if (issuccess != 0)
         {
             return false;
         }
-                // Publish humidity
+        
+        // Publish humidity
+        char humi_str[10];
+        snprintf(humi_str, sizeof(humi_str), "%.2f", sensor_data->humidity);
+        issuccess = esp_mqtt_client_publish(mqtt_client, HUMI_STATE_TOPIC, humi_str, 0, 0, 0);
+        ESP_LOGI(TAG, "Published Humi status: %i", issuccess); 
+        if (issuccess != 0)
+        {
+            return false;
+        }
+        
+        // Publish luminosity
         char lumin_str[15];
         snprintf(lumin_str, sizeof(lumin_str), "%.3f", sensor_data->luminosity);
         issuccess = esp_mqtt_client_publish(mqtt_client, LUMIN_STATE_TOPIC, lumin_str, 0, 0, 0);
+        ESP_LOGI(TAG, "Published lumin status: %i", issuccess); 
+        if (issuccess != 0)
+        {
+            return false;
+        }
+
+        // Publish pressure
+        char pressure_str[15];
+        snprintf(pressure_str, sizeof(pressure_str), "%.2f", sensor_data->pressure);
+        issuccess = esp_mqtt_client_publish(mqtt_client, PRESSURE_STATE_TOPIC, pressure_str, 0, 0, 0);
+        ESP_LOGI(TAG, "Published pressure status: %i", issuccess); 
+        if (issuccess != 0)
+        {
+            return false;
+        }
+
+        // Publish battery voltage
+        char bat_volt_str[10];
+        snprintf(bat_volt_str, sizeof(bat_volt_str), "%.2f", sensor_data->bat_voltage);
+        issuccess = esp_mqtt_client_publish(mqtt_client, BAT_VOLTAGE_STATE_TOPIC, bat_volt_str, 0, 0, 0);
+        ESP_LOGI(TAG, "Published bat_volt status: %i", issuccess); 
+        if (issuccess != 0)
+        {
+            return false;
+        }
+
+        // Publish battery percentage
+        char bat_pct_str[10];
+        snprintf(bat_pct_str, sizeof(bat_pct_str), "%.2f", sensor_data->bat_precentage);
+        issuccess = esp_mqtt_client_publish(mqtt_client, BAT_PERCENTAGE_STATE_TOPIC, bat_pct_str, 0, 0, 0);
+        ESP_LOGI(TAG, "Published bat_pct status: %i", issuccess); 
         if (issuccess != 0)
         {
             return false;
@@ -270,7 +383,6 @@ bool mqtt_handler_publish_sensor_data(sht40_handler_t *sensor_data)
     }
     return true;
 }
-
 
 // Also add a clean disconnect function to your header and call it before deep sleep or restart
 void mqtt_handler_disconnect(void)

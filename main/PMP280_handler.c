@@ -2,7 +2,7 @@
 
 
 
-const char *TAG = "BMP280_HANDLER";
+static const char *TAG = "BMP280_HANDLER";
 
 // BMP280 I2C Address (0x76 or 0x77)
 #define BMP280_ADDR                 0x76

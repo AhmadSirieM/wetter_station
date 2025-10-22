@@ -10,12 +10,14 @@ typedef struct sht40_handler
     float temperature ;
     float humidity;
     float luminosity;
+    float pressure;
+    float bat_voltage;
+    float bat_precentage;
 } sht40_handler_t;
 
 
 
-// Pin definitions
-#define SENSOR_POWER_PIN      GPIO_NUM_10
+
 #define I2C_SDA_PIN           GPIO_NUM_6
 #define I2C_SCL_PIN           GPIO_NUM_7
 
