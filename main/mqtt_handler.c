@@ -37,6 +37,13 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
     case MQTT_EVENT_CONNECTED:
         ESP_LOGI(TAG, "MQTT_EVENT_CONNECTED");
         mqtt_connected = true;
+
+        #if ENABLE_OTA_UPDATE
+        // Subscribe to OTA trigger topic
+        esp_mqtt_client_subscribe(mqtt_client, OTA_TRIGGER_TOPIC, 1);
+        ESP_LOGI(TAG, "Subscribed to OTA trigger topic: %s", OTA_TRIGGER_TOPIC);
+        #endif
+
         send_discovery_config();
         esp_mqtt_client_publish(mqtt_client, AVAILABILITY_TOPIC, "online", 0, 1, 1);
         break;
@@ -53,8 +60,20 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
     case MQTT_EVENT_PUBLISHED:
         ESP_LOGI(TAG, "MQTT_EVENT_PUBLISHED, msg_id=%d", event->msg_id);
         break;
+
     case MQTT_EVENT_DATA:
         ESP_LOGI(TAG, "MQTT_EVENT_DATA");
+        #if ENABLE_OTA_UPDATE
+            if (strncmp(event->topic, OTA_TRIGGER_TOPIC, event->topic_len) == 0) 
+            {
+                    if (strncmp(event->data, "true", event->data_len) == 0)
+                    {
+                        ESP_LOGI(TAG, "OTA trigger received — entering OTA mode");
+                        esp_mqtt_client_publish(mqtt_client, OTA_TRIGGER_TOPIC, "false", 0, 1, 1);
+                        start_ota_update();
+                    }
+                }
+        #endif        
         break;
     case MQTT_EVENT_ERROR:
         ESP_LOGI(TAG, "MQTT_EVENT_ERROR");
@@ -308,6 +327,60 @@ static void send_discovery_config(void)
     free(bat_pct_config_string);
     cJSON_Delete(bat_pct_config);
 
+    #if ENABLE_OTA_UPDATE
+        // for OTA update triger
+        cJSON *ota_cfg = cJSON_CreateObject();
+        cJSON_AddStringToObject(ota_cfg, "name", "ESP32 OTA Update");
+        cJSON_AddStringToObject(ota_cfg, "unique_id", "esp32_sht40_ota_trigger");
+        cJSON_AddStringToObject(ota_cfg, "command_topic", OTA_TRIGGER_TOPIC);
+        cJSON_AddStringToObject(ota_cfg, "payload_press", "true");
+        cJSON_AddStringToObject(ota_cfg, "icon", "mdi:update");
+        cJSON_AddStringToObject(ota_cfg, "entity_category", "diagnostic");
+        cJSON_AddStringToObject(ota_cfg, "retain", "true");
+
+        // Attach to same device info if you have one
+        cJSON *device = cJSON_CreateObject();
+        cJSON_AddStringToObject(device, "identifiers", DEVICE_ID);
+        cJSON_AddStringToObject(device, "name", "ESP32 SHT40 Sensor");
+        cJSON_AddStringToObject(device, "model", MODEL);
+        cJSON_AddStringToObject(device, "manufacturer", MANUFACTURER);
+        cJSON_AddItemToObject(ota_cfg, "device", device);
+
+        char *ota_cfg_str = cJSON_Print(ota_cfg);
+        esp_mqtt_client_publish(mqtt_client, OTA_TRIGGER_CONFIG_TOPIC, ota_cfg_str, 0, 0, 1);
+
+        free(ota_cfg_str);
+        cJSON_Delete(ota_cfg);
+
+        // Software version discovery
+        // Publish software version
+        cJSON *sw_version_config = cJSON_CreateObject();
+        cJSON *sw_version_device = cJSON_CreateObject();
+
+        // Device info
+        cJSON *sw_device_identifiers = cJSON_CreateArray();
+        cJSON_AddItemToArray(sw_device_identifiers, cJSON_CreateString(DEVICE_ID));
+        cJSON_AddItemToObject(sw_version_device, "identifiers", sw_device_identifiers);
+        cJSON_AddItemToObject(sw_version_device, "name", cJSON_CreateString("ESP32 SHT40 Sensor"));
+        cJSON_AddItemToObject(sw_version_device, "model", cJSON_CreateString(MODEL));
+        cJSON_AddItemToObject(sw_version_device, "manufacturer", cJSON_CreateString(MANUFACTURER));
+
+        // Sensor config
+        cJSON_AddItemToObject(sw_version_config, "name", cJSON_CreateString("ESP32 Software Version"));
+        cJSON_AddItemToObject(sw_version_config, "device_class", cJSON_CreateString("none"));
+        cJSON_AddItemToObject(sw_version_config, "state_topic", cJSON_CreateString(SW_VERSION_STATE_TOPIC));
+        cJSON_AddItemToObject(sw_version_config, "unit_of_measurement", cJSON_CreateString(""));
+        cJSON_AddItemToObject(sw_version_config, "unique_id", cJSON_CreateString("esp32_sht40_sw_version"));
+        cJSON_AddItemToObject(sw_version_config, "device", sw_version_device);
+
+        // Publish the config
+        char *sw_version_config_str = cJSON_Print(sw_version_config);
+        esp_mqtt_client_publish(mqtt_client, SW_VERSION_CONFIG_TOPIC, sw_version_config_str, 0, 1, 1);
+        free(sw_version_config_str);
+        cJSON_Delete(sw_version_config);
+    
+    #endif
+
     ESP_LOGI(TAG, "Discovery configuration sent");
 }
 
@@ -376,6 +449,18 @@ bool mqtt_handler_publish_sensor_data(sht40_handler_t *sensor_data)
         {
             return false;
         }
+        #if ENABLE_OTA_UPDATE
+            // Publish software version using the same style as battery percentage
+            char sw_version_str[20];
+            snprintf(sw_version_str, sizeof(sw_version_str), "%s", SOFTWARE_VERSION);
+
+            int issuccess = esp_mqtt_client_publish(mqtt_client, SW_VERSION_STATE_TOPIC, sw_version_str, 0, 0, 0);
+            ESP_LOGI(TAG, "Published software version status: %i", issuccess);
+            if (issuccess != 0)
+            {
+                return false;
+            }
+        #endif
     } 
     else 
     {
@@ -401,3 +486,5 @@ void mqtt_handler_disconnect(void)
         ESP_LOGI(TAG, "MQTT client disconnected cleanly");
     }
 }
+
+

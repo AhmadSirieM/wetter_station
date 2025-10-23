@@ -20,7 +20,8 @@
                 "C:/Espressif/frameworks/esp-idf-v5.3.1/components/mqtt/esp-mqtt/include",
                 "C:/Espressif/frameworks/esp-idf-v5.3.1/components/json/cJSON",
                 "C:/Espressif/frameworks/esp-idf-v5.3.1/components/esp_common/include",
-                "C:/Espressif/frameworks/esp-idf-v5.3.1/components/esp_hw_support/include"
+                "C:/Espressif/frameworks/esp-idf-v5.3.1/components/esp_hw_support/include",
+                "C:/Espressif/frameworks/esp-idf-v5.3.1/components/app_update/include"
             ],
             "browse": {
                 "path": [

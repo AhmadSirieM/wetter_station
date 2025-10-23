@@ -26,6 +26,7 @@
     "sht40_handler.h": "c",
     "freertos.h": "c",
     "mqtt_client.h": "c",
-    "all_depend.h": "c"
+    "all_depend.h": "c",
+    "esp_ota_ops.h": "c"
   }
 }

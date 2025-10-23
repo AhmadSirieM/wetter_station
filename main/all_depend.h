@@ -31,3 +31,8 @@
 // I2C
 #include "driver/i2c.h"
 #include "driver/gpio.h"
+
+
+
+// enable features 
+#define ENABLE_OTA_UPDATE 1
