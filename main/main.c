@@ -5,7 +5,7 @@
 #include "wifi_handler.h"
 #include "sht40_handler.h"
 #include "mqtt_handler.h"
-#include "sleep_handler.h"
+
 #include "PMP280_handler.h"
 #include "max17043_handler.h"
 
@@ -149,9 +149,10 @@ void sleep_task(void *pvParameters)
         // Wait indefinitely for data to arrive in the queue
         if (xQueueReceive(sleep_queue, &ready_to_sleep, portMAX_DELAY) == pdPASS) 
         {
+            component_end_time_measurement();
            // gpio_set_level(SENSOR_POWER_PIN, 0);
             //ESP_LOGI(TAG, "going to sleep");
-            sleep_go_to_deep_sleep(1000000 * 60 * 5); 
+            component_go_to_deep_sleep(1000000 * 60 * 5); 
         }
     }
 }
@@ -178,14 +179,12 @@ void sleep_task(void *pvParameters)
 
 void app_main(void)
 {
-    //esp_sleep_wakeup_cause_t wakeup_reason = esp_sleep_get_wakeup_cause();
-    //ESP_LOGI(TAG, "Wakeup reason: %d", wakeup_reason);
 
-   // ESP_LOGI(TAG, "Starting ESP32 SHT40 MQTT sensor");
 
-  
+    component_start_time_measurement();
+
     // Initialize NVS
-    wifi_handler_init_NVM();
+    component_init_NVM();
 
   
     // Initialize I2C
@@ -194,30 +193,16 @@ void app_main(void)
     // init PMP280 pressure Sensor 
     ESP_ERROR_CHECK(bmp280_init());
 
-
-    
-    // int64_t start_time_wifi = esp_timer_get_time();
-
     // Initialize WiFi
-    wifi_handler_init_sta();  // 146344 microseconds 
+    wifi_handler_init_sta();  
 
-    // int64_t end_time_wifi = esp_timer_get_time();
-    // int64_t elapsed_time_wifi = end_time_wifi - start_time_wifi;
-    // ESP_LOGI(TAG, "wifi TIME to init: %lld microseconds", elapsed_time_wifi);
 
     // Initialize MQTT
     mqtt_handler_mqtt_app_init();  
 
-    vTaskDelay(9000 / portTICK_PERIOD_MS); // wait for mqtt to connect
+    vTaskDelay(9000 / portTICK_PERIOD_MS); // wait for mqtt to connect - important or it not work
 
-    if (mqtt_handler_is_connected())
-    {
-        ESP_LOGI(TAG, "MQTT connected");
-    }  
-    else
-    {
-        ESP_LOGW(TAG, "MQTT not connected");
-    }
+
 
 
     // Create the queue
@@ -242,8 +227,10 @@ void app_main(void)
 
     sensor_data.bat_voltage    = max17043_get_voltage();
     sensor_data.bat_precentage = max17043_get_soc();
-
+    #if ENABLE_DEBUG_LOGS
+    ESP_LOGI(TAG, "software Version:  %s", SOFTWARE_VERSION);
     ESP_LOGI(TAG, "Battery: %.3f V, %.2f %%", sensor_data.bat_voltage, sensor_data.bat_precentage);
+    #endif
     /*********************************** */
 
     // Start sensor reading task
@@ -319,7 +306,9 @@ static void main_read_pressure_Sensor()
     {
         pressureReading[pressureIndex] = PMP_pressure;
         pressureIndex++;
+        #if ENABLE_DEBUG_LOGS
         ESP_LOGI(TAG, "pressure : %.3f", PMP_pressure);
+        #endif
     } 
     else 
     {
@@ -351,8 +340,9 @@ static void main_calc_average_lumin_sesnor()
     {
         avg_lumin = 0.0;
     }   
-    
+    #if ENABLE_DEBUG_LOGS
     ESP_LOGI(TAG, "Average - lumin: %.3f", avg_lumin);
+    #endif
     // copy back to struct and publish
     sensor_data.luminosity = avg_lumin;
 }
@@ -369,7 +359,9 @@ static void main_calc_average_send_queue()
     {
         avg_temp += tempReading[i];
         avg_humi += humReading[i];
-       // ESP_LOGI(TAG, "Reading %d - Temperature: %.2f°C, Humidity: %.2f%%", i+1, tempReading[i], humReading[i]);
+        #if ENABLE_DEBUG_LOGS
+        // ESP_LOGI(TAG, "Reading %d - Temperature: %.2f°C, Humidity: %.2f%%", i+1, tempReading[i], humReading[i]);
+        #endif
     }
     if (avg_humi != 0.0 || avg_temp != 0.0)
     {
@@ -381,8 +373,9 @@ static void main_calc_average_send_queue()
         avg_temp = 0.0;
         avg_humi = 0.0;
     }   
-    
+    #if ENABLE_DEBUG_LOGS
     ESP_LOGI(TAG, "Average - Temperature: %.2f°C, Humidity: %.2f%%", avg_temp, avg_humi);
+    #endif
     // copy back to struct and publish
     sensor_data.temperature = avg_temp;
     sensor_data.humidity = avg_humi;
@@ -408,7 +401,9 @@ static void main_calc_average_pressure_Sensor()
     for (int i = 0; i < NUMBER_OF_READING; i++) 
     {
         avg_pressure  += pressureReading[i];
-       // ESP_LOGI(TAG, "Reading %d - pressure: %.3f", i+1, pressureReading[i]);
+        #if ENABLE_DEBUG_LOGS
+        // ESP_LOGI(TAG, "Reading %d - pressure: %.3f", i+1, pressureReading[i]);
+        #endif
     }
     if (avg_pressure != 0.0)
     {
@@ -418,8 +413,9 @@ static void main_calc_average_pressure_Sensor()
     {
         avg_pressure = 0.0;
     }   
-    
+    #if ENABLE_DEBUG_LOGS
     ESP_LOGI(TAG, "Average - pressure: %.3f", avg_pressure);
+    #endif
     // copy back to struct and publish
     sensor_data.pressure = avg_pressure;
 }

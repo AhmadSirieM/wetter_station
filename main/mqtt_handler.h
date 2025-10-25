@@ -37,11 +37,12 @@
 #define BAT_PERCENTAGE_STATE_TOPIC    "homeassistant/sensor/esp32_sht40/bat_percentage/state"
 
 #if ENABLE_OTA_UPDATE
-// Define software version
-#define SOFTWARE_VERSION "1.1.0"
 
-#define SW_VERSION_CONFIG_TOPIC       "homeassistant/sensor/esp32_sht40/sw_version/config"
-#define SW_VERSION_STATE_TOPIC        "homeassistant/sensor/esp32_sht40/sw_version/state"
+// Define software version
+#define SOFTWARE_VERSION "2.0.1"
+
+#define SW_VERSION_CONFIG_TOPIC       "homeassistant/sensor/esp32_sht40_sw_version/config"
+#define SW_VERSION_STATE_TOPIC        "homeassistant/sensor/esp32_sht40_sw_version/state"
 
 #define OTA_TRIGGER_CONFIG_TOPIC      "homeassistant/button/esp32_sht40_ota/config"
 #define OTA_TRIGGER_TOPIC             "esp32_sht40/ota_trigger"
@@ -53,4 +54,7 @@ bool mqtt_handler_publish_sensor_data(sht40_handler_t *sensor_data);
 bool mqtt_handler_is_connected(void);
 
 void mqtt_handler_disconnect(void);
+
+
+
 #endif // MQTT_HANDLER_H

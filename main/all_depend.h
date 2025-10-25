@@ -24,6 +24,7 @@
 
 #include "esp_wifi.h"
 #include "nvs_flash.h"
+
 #include "lwip/err.h"
 #include "lwip/sys.h"
 
@@ -32,7 +33,9 @@
 #include "driver/i2c.h"
 #include "driver/gpio.h"
 
-
+#include "esp_timer.h"
 
 // enable features 
-#define ENABLE_OTA_UPDATE 1
+#define ENABLE_OTA_UPDATE 1  // for OTA updates 
+#define ENABLE_DEBUG_LOGS 0  // for debug logs with serial monitor
+

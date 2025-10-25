@@ -1,8 +1,9 @@
 #include "mqtt_handler.h"
 
 
-
+static bool mqtt_connected = false;
 static esp_mqtt_client_handle_t mqtt_client;
+
 static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_t event_id, void *event_data);
 static void send_discovery_config(void);
 
@@ -11,7 +12,8 @@ static const char *TAG = "MQTT_Hnadler";
 
 
 // MQTT initialization
- void mqtt_handler_mqtt_app_init(void)
+
+void mqtt_handler_mqtt_app_init(void)
 {
     esp_mqtt_client_config_t mqtt_cfg = 
     {
@@ -26,7 +28,8 @@ static const char *TAG = "MQTT_Hnadler";
     esp_mqtt_client_start(mqtt_client);
 }
 
-static bool mqtt_connected = false;
+
+
 // MQTT event handler
 static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_t event_id, void *event_data)
 {
@@ -68,7 +71,9 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             {
                     if (strncmp(event->data, "true", event->data_len) == 0)
                     {
+                        #if ENABLE_DEBUG_LOGS
                         ESP_LOGI(TAG, "OTA trigger received — entering OTA mode");
+                        #endif
                         esp_mqtt_client_publish(mqtt_client, OTA_TRIGGER_TOPIC, "false", 0, 1, 1);
                         start_ota_update();
                     }
@@ -83,10 +88,14 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         break;
     }
 }
+
 bool mqtt_handler_is_connected(void)
 {
     return mqtt_connected;
 }
+
+
+
 // MQTT Home Assistant Discovery
 /* This function enables Home Assistant to automatically discover and 
 add your ESP32 SHT40 temperature and humidity sensors as entities, 
@@ -353,7 +362,7 @@ static void send_discovery_config(void)
         cJSON_Delete(ota_cfg);
 
         // Software version discovery
-        // Publish software version
+       // Software version discovery
         cJSON *sw_version_config = cJSON_CreateObject();
         cJSON *sw_version_device = cJSON_CreateObject();
 
@@ -367,21 +376,22 @@ static void send_discovery_config(void)
 
         // Sensor config
         cJSON_AddItemToObject(sw_version_config, "name", cJSON_CreateString("ESP32 Software Version"));
-        cJSON_AddItemToObject(sw_version_config, "device_class", cJSON_CreateString("none"));
         cJSON_AddItemToObject(sw_version_config, "state_topic", cJSON_CreateString(SW_VERSION_STATE_TOPIC));
-        cJSON_AddItemToObject(sw_version_config, "unit_of_measurement", cJSON_CreateString(""));
         cJSON_AddItemToObject(sw_version_config, "unique_id", cJSON_CreateString("esp32_sht40_sw_version"));
+        cJSON_AddItemToObject(sw_version_config, "icon", cJSON_CreateString("mdi:chip"));
+        cJSON_AddItemToObject(sw_version_config, "entity_category", cJSON_CreateString("diagnostic"));
         cJSON_AddItemToObject(sw_version_config, "device", sw_version_device);
 
-        // Publish the config
+        // Publish discovery config
         char *sw_version_config_str = cJSON_Print(sw_version_config);
         esp_mqtt_client_publish(mqtt_client, SW_VERSION_CONFIG_TOPIC, sw_version_config_str, 0, 1, 1);
         free(sw_version_config_str);
         cJSON_Delete(sw_version_config);
     
     #endif
-
+    #if ENABLE_DEBUG_LOGS
     ESP_LOGI(TAG, "Discovery configuration sent");
+    #endif
 }
 
 bool mqtt_handler_publish_sensor_data(sht40_handler_t *sensor_data)
@@ -394,7 +404,9 @@ bool mqtt_handler_publish_sensor_data(sht40_handler_t *sensor_data)
         // Publish temperature
         snprintf(temp_str, sizeof(temp_str), "%.2f", sensor_data->temperature);
         issuccess = esp_mqtt_client_publish(mqtt_client, TEMP_STATE_TOPIC, temp_str, 0, 0, 0);
+        #if ENABLE_DEBUG_LOGS
         ESP_LOGI(TAG, "Published temperature status: %i", issuccess); 
+        #endif
         if (issuccess != 0)
         {
             return false;
@@ -404,7 +416,9 @@ bool mqtt_handler_publish_sensor_data(sht40_handler_t *sensor_data)
         char humi_str[10];
         snprintf(humi_str, sizeof(humi_str), "%.2f", sensor_data->humidity);
         issuccess = esp_mqtt_client_publish(mqtt_client, HUMI_STATE_TOPIC, humi_str, 0, 0, 0);
+        #if ENABLE_DEBUG_LOGS
         ESP_LOGI(TAG, "Published Humi status: %i", issuccess); 
+        #endif
         if (issuccess != 0)
         {
             return false;
@@ -414,7 +428,9 @@ bool mqtt_handler_publish_sensor_data(sht40_handler_t *sensor_data)
         char lumin_str[15];
         snprintf(lumin_str, sizeof(lumin_str), "%.3f", sensor_data->luminosity);
         issuccess = esp_mqtt_client_publish(mqtt_client, LUMIN_STATE_TOPIC, lumin_str, 0, 0, 0);
+        #if ENABLE_DEBUG_LOGS
         ESP_LOGI(TAG, "Published lumin status: %i", issuccess); 
+        #endif
         if (issuccess != 0)
         {
             return false;
@@ -424,7 +440,9 @@ bool mqtt_handler_publish_sensor_data(sht40_handler_t *sensor_data)
         char pressure_str[15];
         snprintf(pressure_str, sizeof(pressure_str), "%.2f", sensor_data->pressure);
         issuccess = esp_mqtt_client_publish(mqtt_client, PRESSURE_STATE_TOPIC, pressure_str, 0, 0, 0);
+        #if ENABLE_DEBUG_LOGS
         ESP_LOGI(TAG, "Published pressure status: %i", issuccess); 
+        #endif
         if (issuccess != 0)
         {
             return false;
@@ -434,7 +452,9 @@ bool mqtt_handler_publish_sensor_data(sht40_handler_t *sensor_data)
         char bat_volt_str[10];
         snprintf(bat_volt_str, sizeof(bat_volt_str), "%.2f", sensor_data->bat_voltage);
         issuccess = esp_mqtt_client_publish(mqtt_client, BAT_VOLTAGE_STATE_TOPIC, bat_volt_str, 0, 0, 0);
+        #if ENABLE_DEBUG_LOGS
         ESP_LOGI(TAG, "Published bat_volt status: %i", issuccess); 
+        #endif
         if (issuccess != 0)
         {
             return false;
@@ -444,7 +464,9 @@ bool mqtt_handler_publish_sensor_data(sht40_handler_t *sensor_data)
         char bat_pct_str[10];
         snprintf(bat_pct_str, sizeof(bat_pct_str), "%.2f", sensor_data->bat_precentage);
         issuccess = esp_mqtt_client_publish(mqtt_client, BAT_PERCENTAGE_STATE_TOPIC, bat_pct_str, 0, 0, 0);
+        #if ENABLE_DEBUG_LOGS
         ESP_LOGI(TAG, "Published bat_pct status: %i", issuccess); 
+        #endif
         if (issuccess != 0)
         {
             return false;
@@ -455,7 +477,9 @@ bool mqtt_handler_publish_sensor_data(sht40_handler_t *sensor_data)
             snprintf(sw_version_str, sizeof(sw_version_str), "%s", SOFTWARE_VERSION);
 
             int issuccess = esp_mqtt_client_publish(mqtt_client, SW_VERSION_STATE_TOPIC, sw_version_str, 0, 0, 0);
+            #if ENABLE_DEBUG_LOGS
             ESP_LOGI(TAG, "Published software version status: %i", issuccess);
+            #endif
             if (issuccess != 0)
             {
                 return false;
@@ -482,8 +506,9 @@ void mqtt_handler_disconnect(void)
         esp_mqtt_client_stop(mqtt_client);
         esp_mqtt_client_destroy(mqtt_client);
         mqtt_connected = false;
-        
+        #if ENABLE_DEBUG_LOGS
         ESP_LOGI(TAG, "MQTT client disconnected cleanly");
+        #endif
     }
 }
 
