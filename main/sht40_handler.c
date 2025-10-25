@@ -148,15 +148,15 @@ bool sht40_read_BH1750_sensor_Luminosity(sht40_handler_t *sensors)
 }
 
 
-void sht40_init_power_pin(void)
-{
-    // Configure sensor power pin
-    gpio_config_t io_conf = {
-        .intr_type = GPIO_INTR_DISABLE,
-        .mode = GPIO_MODE_OUTPUT,
-        .pin_bit_mask = (1ULL << SENSOR_POWER_PIN),
-        .pull_down_en = 0,
-        .pull_up_en = 0,
-    };
-    gpio_config(&io_conf);
-}
+// void sht40_init_power_pin(void)
+// {
+//     // Configure sensor power pin
+//     gpio_config_t io_conf = {
+//         .intr_type = GPIO_INTR_DISABLE,
+//         .mode = GPIO_MODE_OUTPUT,
+//         .pin_bit_mask = (1ULL << SENSOR_POWER_PIN),
+//         .pull_down_en = 0,
+//         .pull_up_en = 0,
+//     };
+//     gpio_config(&io_conf);
+// }

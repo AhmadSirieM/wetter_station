@@ -2,11 +2,12 @@
 
 
 
-#define WIFI_SSID      "Magenta-234609_EXT"
-#define WIFI_PASS      "ka8k5mfvb2ls"
+
 
 static const char *TAG = "wifi_handler";
 
+
+int max_connection_try = 0;
 
 // function to check if wifi is connected and got ip
 static void event_handler(void* arg, esp_event_base_t event_base,
@@ -14,18 +15,24 @@ static void event_handler(void* arg, esp_event_base_t event_base,
 {
     if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_START) 
     {
+        max_connection_try = 0;
         esp_wifi_connect();
     } 
-    else if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_DISCONNECTED) 
+    else if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_DISCONNECTED && max_connection_try < MAX_CONNECTION_TRIES ) 
     {
+        max_connection_try++;
+        #if ENABLE_DEBUG_LOGS
         ESP_LOGI(TAG, "Disconnected. Reconnecting...");
+        #endif
         esp_wifi_connect();
     } 
     else if (event_base == IP_EVENT && event_id == IP_EVENT_STA_GOT_IP) 
     {
         ip_event_got_ip_t* event = (ip_event_got_ip_t*) event_data;
+        #if ENABLE_DEBUG_LOGS
         ESP_LOGI(TAG, "Connected! Got IP:" IPSTR, IP2STR(&event->ip_info.ip));
         ESP_LOGI(TAG, "Connected! to Network: %s" , WIFI_SSID);
+        #endif
     }
 }
 
@@ -72,7 +79,7 @@ void wifi_handler_deinit_sta(void)
     esp_wifi_deinit();
 }
 
-void wifi_handler_init_NVM(void)
+void component_init_NVM(void)
 {
     // Initialize NVS to save the wifi credentails
     esp_err_t ret = nvs_flash_init();
@@ -82,3 +89,54 @@ void wifi_handler_init_NVM(void)
     }
     ESP_ERROR_CHECK(ret);
 }
+
+
+
+
+/*             Sleep handler                 */
+/******************************************* */
+
+void component_go_to_deep_sleep(uint64_t time_in_us)
+{
+    #if ENABLE_DEBUG_LOGS
+    ESP_LOGI(TAG, "Preparing to sleep");
+    #endif
+    // Flush any pending serial output
+    fflush(stdout);
+    vTaskDelay(100 / portTICK_PERIOD_MS);
+    
+    // Configure wakeup sources
+    esp_sleep_enable_timer_wakeup(time_in_us);
+    
+    // Enter deep sleep
+    esp_deep_sleep_start();
+    //esp_deep_sleep(time_in_us);
+}
+/******************************************* */
+
+
+
+
+
+
+/*             time handler                 */
+/******************************************* */
+
+int64_t start_time = 0;
+int64_t end_time   = 0;
+
+void component_start_time_measurement()
+{
+   start_time = esp_timer_get_time();
+}
+
+void component_end_time_measurement()
+{
+    end_time = esp_timer_get_time();
+    int64_t elapsed_time = end_time - start_time;
+    
+    ESP_LOGI(TAG, "time duration: %lld microseconds  %.2f in sec", elapsed_time , (float) elapsed_time / 1000000.0f);
+    vTaskDelay(100 / portTICK_PERIOD_MS);
+}
+
+/******************************************* */
