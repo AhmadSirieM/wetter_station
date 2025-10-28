@@ -1,0 +1,21 @@
+#!/bin/bash
+LOG_FILE="/config/blueprints/my_python_scripts/wetter_summary.log"
+SCRIPT_DIR="/config/blueprints/my_python_scripts"
+SCRIPT="$SCRIPT_DIR/wetter_station_ai_summery.py"
+PYTHON_CMD="/usr/local/bin/python3"
+
+{
+    echo "=== Run started at $(date) ==="
+    cd "$SCRIPT_DIR"
+
+    if [ -f "$PYTHON_CMD" ]; then
+        echo "Using Python: $PYTHON_CMD"
+        "$PYTHON_CMD" "$SCRIPT"
+    else
+        echo "ERROR: Python not found at $PYTHON_CMD"
+        exit 1
+    fi
+
+    echo "Script exit code: $?"
+    echo "=== Run finished at $(date) ==="
+} >> "$LOG_FILE" 2>&1
